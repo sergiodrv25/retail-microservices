@@ -1,0 +1,48 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: orders-service
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/orders}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        # The contract is the JSON itself, not a Java class name: each service maps it to its own type
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: orders-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # A malformed message does not crash the consumer: it is handed to the error handler (DLT)
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.sergiodelrey.retail.orders.messaging.event.StockResultEvent
+        spring.json.use.type.headers: false
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  file:
+    # ../logs = carpeta logs en la raíz del repo; Filebeat la lee y envía los logs a Elasticsearch
+    name: ${LOG_DIR:../logs}/orders-service.log
+  structured:
+    format:
+      # Logs del fichero en JSON con formato ECS (Elastic Common Schema), listos para Kibana
+      file: ecs
