@@ -1,0 +1,18 @@
+# Reads the JSON (ECS) log files written by both services and sends them to Elasticsearch.
+# In Kibana: Stack Management > Data Views > create "filebeat-*", then Discover.
+filebeat.inputs:
+  - type: filestream
+    id: retail-services
+    paths:
+      - /logs/*.log
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+setup.kibana:
+  host: "http://kibana:5601"
