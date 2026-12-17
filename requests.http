@@ -1,0 +1,52 @@
+### Ver el stock inicial
+GET http://localhost:8082/api/stock
+
+### Crear un pedido que SÍ se puede servir -> CONFIRMED
+POST http://localhost:8081/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "cliente-1",
+  "lines": [
+    { "sku": "SKU-001", "quantity": 2 },
+    { "sku": "SKU-002", "quantity": 1 }
+  ]
+}
+
+### Crear un pedido SIN stock (SKU-003 tiene 0 unidades) -> REJECTED
+POST http://localhost:8081/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "cliente-2",
+  "lines": [
+    { "sku": "SKU-003", "quantity": 1 }
+  ]
+}
+
+### Pedido inválido -> 400 con Problem Details
+POST http://localhost:8081/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "",
+  "lines": []
+}
+
+### Consultar un pedido (sustituye el id por el que devolvió el POST)
+GET http://localhost:8081/api/orders/REEMPLAZA_POR_EL_ID
+
+### Listar pedidos de un cliente
+GET http://localhost:8081/api/orders?customerId=cliente-1
+
+### Reponer stock
+PUT http://localhost:8082/api/stock/SKU-003
+Content-Type: application/json
+
+{
+  "name": "Mochila urbana",
+  "available": 20
+}
+
+### Health check (Actuator)
+GET http://localhost:8081/actuator/health
